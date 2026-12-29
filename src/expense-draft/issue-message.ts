@@ -10,7 +10,8 @@ export const isLiveIssue = (issue: DraftIssue): boolean =>
   issue.code === "exact_excess" ||
   issue.code === "percentage_total" ||
   issue.code === "payers_short" ||
-  issue.code === "payers_over";
+  issue.code === "payers_over" ||
+  issue.code === "rate_missing";
 
 /** The IT/EN message for what the domain found wrong (SPEC.md §3.6; the wording is the prototype's). */
 export function issueMessage(issue: DraftIssue, method: SplitMethod, t: Dictionary["expenses"], money: (minor: number) => string, lang: Lang): string {
@@ -19,6 +20,8 @@ export function issueMessage(issue: DraftIssue, method: SplitMethod, t: Dictiona
       return t.vDesc;
     case "date_missing":
       return t.vDate;
+    case "rate_missing":
+      return t.vRate;
     case "amount_zero":
     case "amount_not_integer":
       return t.vAmount;

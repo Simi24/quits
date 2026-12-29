@@ -8,13 +8,15 @@ interface PayersFieldProps {
   /** Σ of what the payers entered and the total, in minor units, for the running line under several payers. */
   paid: number;
   total: number;
+  /** Formats in the currency being typed. */
+  money: (minor: number) => string;
   onChange: (changes: Partial<ExpenseDraft>) => void;
 }
 
 /** One payer as chips, or an amount per person when several paid (SPEC.md §3.5, §7.6 item 5). */
-export const PayersField = ({ draft, paid, total, onChange }: PayersFieldProps) => {
+export const PayersField = ({ draft, paid, total, money, onChange }: PayersFieldProps) => {
   const { t } = useDevice();
-  const { trip, money } = useTrip();
+  const { trip } = useTrip();
   const refund = draft.kind === "refund";
   const running = total <= 0 ? "" : paid === total ? t.expenses.okSum : paid < total ? t.expenses.remaining(money(total - paid)) : t.expenses.vPayOver(money(paid - total));
 

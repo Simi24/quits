@@ -4,7 +4,7 @@ export type ChangedField = "description" | "amount" | "date" | "category" | "pay
 
 const read: Record<ChangedField, (s: ExpenseSnapshot) => unknown> = {
   description: (s) => s.description,
-  amount: (s) => s.amount,
+  amount: (s) => [s.amount, s.original?.amount ?? null, s.original?.currency ?? null],
   date: (s) => s.date,
   category: (s) => s.categoryId,
   payers: (s) => s.payers,

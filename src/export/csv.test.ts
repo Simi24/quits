@@ -3,14 +3,14 @@ import { foldWithPending } from "../../domain";
 import { op, expense, expenseCreated, tripCreated } from "../../domain/testing";
 import { buildExpensesCsv } from "./csv";
 
-const HEADER = "date,description,category,type,amount,currency,split,paid Simone,paid Sara,paid Luca,share Simone,share Sara,share Luca,note";
+const HEADER = "date,description,category,type,amount,currency,split,paid Simone,paid Sara,paid Luca,share Simone,share Sara,share Luca,note,original_amount,original_currency";
 const csvOf = (ops: ReturnType<typeof op>[], lang: "it" | "en" = "it") => buildExpensesCsv(foldWithPending([], [tripCreated(), ...ops]), lang);
 const lines = (csv: string) => csv.split("\r\n");
 
 describe("buildExpensesCsv", () => {
   it("writes one row per expense: amounts in major units with a dot, who paid and each share", () => {
     const csv = csvOf([expenseCreated("e1")]);
-    expect(lines(csv)).toEqual([HEADER, "2026-06-14,Cena,Ristoranti,expense,90.00,EUR,equal,90.00,0.00,0.00,30.00,30.00,30.00,", ""]);
+    expect(lines(csv)).toEqual([HEADER, "2026-06-14,Cena,Ristoranti,expense,90.00,EUR,equal,90.00,0.00,0.00,30.00,30.00,30.00,,,", ""]);
   });
 
   it("names the category in the interface language", () => {
@@ -24,7 +24,7 @@ describe("buildExpensesCsv", () => {
 
   it("marks a refund and writes it negative", () => {
     const refund = expense({ description: "Caparra restituita", amount: -3000, payers: [{ participantId: "p1", amount: -3000 }] });
-    expect(lines(csvOf([expenseCreated("e1", refund)]))[1]).toBe("2026-06-14,Caparra restituita,Ristoranti,refund,-30.00,EUR,equal,-30.00,0.00,0.00,-10.00,-10.00,-10.00,");
+    expect(lines(csvOf([expenseCreated("e1", refund)]))[1]).toBe("2026-06-14,Caparra restituita,Ristoranti,refund,-30.00,EUR,equal,-30.00,0.00,0.00,-10.00,-10.00,-10.00,,,");
   });
 
   it("leaves out deleted expenses", () => {
@@ -40,7 +40,7 @@ describe("buildExpensesCsv", () => {
   it("follows the currency's minor unit", () => {
     const ops = [expenseCreated("e1", expense({ amount: 9000, payers: [{ participantId: "p1", amount: 9000 }] }))];
     const yen = buildExpensesCsv(foldWithPending([], [tripCreated({ currency: "JPY" }), ...ops]), "it");
-    expect(lines(yen)[1]).toContain(",9000,JPY,equal,9000,0,0,3000,3000,3000,");
+    expect(lines(yen)[1]).toContain(",9000,JPY,equal,9000,0,0,3000,3000,3000,,,");
   });
 
   it("orders by date, then by order of entry", () => {

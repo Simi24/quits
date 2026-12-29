@@ -2,7 +2,7 @@ import { PencilSimple, Trash } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Button, CategoryDot, Notice, Overlay, Receipt } from "../../components";
 import { useDevice } from "../../device";
-import { dayLabel, listNames } from "../../format";
+import { dayLabel, formatMoney, listNames } from "../../format";
 import { expenseShares, resolveCategory } from "../../../domain";
 import type { ExpenseRecord, SplitMethod } from "../../../domain";
 import { categoryName, useTrip } from "../../trip";
@@ -69,6 +69,11 @@ export const ExpenseDetail = ({ expense, onClose, onEdit, onDeleted, onVersionRe
                 {money(snapshot.amount)}
               </span>
             </div>
+            {snapshot.original ? (
+              <p className="num -mt-2 text-right text-sm text-ink-2" data-testid="detail-original">
+                {t.expenses.paidIn(formatMoney(snapshot.original.amount, snapshot.original.currency, lang))}
+              </p>
+            ) : null}
             {snapshot.note ? (
               <p className="text-[15px] whitespace-pre-wrap [overflow-wrap:anywhere]" data-testid="detail-note">
                 {snapshot.note}
