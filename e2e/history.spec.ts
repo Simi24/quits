@@ -40,7 +40,7 @@ test("restoring a deleted expense and a deleted settlement from the history brin
   await expect(hero(page)).toHaveText(/Ti devono 60,00/);
 
   // A settlement: record one, delete it, restore it from the history.
-  await page.getByRole("button", { name: "Registra", exact: true }).first().click();
+  await page.getByRole("button", { name: "Segna come pagato" }).first().click();
   await sheet(page, "Registra un pagamento").getByRole("button", { name: "Registra", exact: true }).click();
   await tab(page, "Spese").click();
   await page.getByText("Pagamento", { exact: true }).first().click();
@@ -136,7 +136,7 @@ test("a closed trip disables every edit control", async ({ page }) => {
   await page.getByRole("button", { name: "Indietro" }).click();
 
   await tab(page, "Saldi").click();
-  await expect(page.getByRole("button", { name: "Registra", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Segna come pagato" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Registra un altro pagamento" })).toHaveCount(0);
 
   await tab(page, "Viaggio").click();
@@ -181,7 +181,7 @@ test("PARI lands once when a payment brings everyone to zero, and not on a trip 
   await seedTrip(page, "Sardegna", dinner());
   await tab(page, "Saldi").click();
   await expect(page.getByTestId("pari-celebration")).toHaveCount(0);
-  await page.getByRole("button", { name: "Registra tutti i pagamenti suggeriti" }).click();
+  await page.getByRole("button", { name: "Segna tutti come pagati" }).click();
   const pari = page.getByRole("dialog", { name: "Tutti pari!" });
   await expect(pari).toBeVisible();
   await expect(pari).toContainText("PARI");
@@ -225,7 +225,7 @@ test("the balance mark closes when a balance reaches zero", async ({ page }) => 
   await tab(page, "Saldi").click();
   const luca = page.getByTestId("balance-row").filter({ hasText: "Luca" });
   await expect(luca.locator("[data-open]")).toHaveAttribute("data-open", "true");
-  await page.getByRole("button", { name: "Registra tutti i pagamenti suggeriti" }).click();
+  await page.getByRole("button", { name: "Segna tutti come pagati" }).click();
   await page.getByRole("button", { name: "Bello" }).click();
   await expect(luca.locator("[data-open]")).toHaveAttribute("data-open", "false");
 });
@@ -234,7 +234,7 @@ test("under reduced motion the stamp does not animate", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await seedTrip(page, "Sardegna", dinner());
   await tab(page, "Saldi").click();
-  await page.getByRole("button", { name: "Registra tutti i pagamenti suggeriti" }).click();
+  await page.getByRole("button", { name: "Segna tutti come pagati" }).click();
   const stamp = page.getByTestId("pari-celebration").getByText("PARI", { exact: true });
   await expect(stamp).toBeVisible();
   const seconds = await stamp.evaluate((el) => parseFloat(getComputedStyle(el).animationDuration));
@@ -294,7 +294,7 @@ const AXE_SCREENS: { name: string; open: (page: Page) => Promise<void> }[] = [
     open: async (page) => {
       await seedTrip(page, "Sardegna", dinner());
       await tab(page, "Saldi").click();
-      await page.getByRole("button", { name: "Registra tutti i pagamenti suggeriti" }).click();
+      await page.getByRole("button", { name: "Segna tutti come pagati" }).click();
       await expect(page.getByTestId("pari-celebration")).toBeVisible();
       await page.waitForTimeout(2200);
     },

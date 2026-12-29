@@ -42,7 +42,7 @@ const SCREENS: { name: string; open: (page: Page) => Promise<void> }[] = [
       await dialog.getByRole("button", { name: "Salva la spesa" }).click();
       await expect(dialog).toBeHidden();
       await tab(page, "Saldi").click();
-      await page.getByRole("button", { name: "Registra", exact: true }).first().click();
+      await page.getByRole("button", { name: "Segna come pagato" }).first().click();
       await page.waitForTimeout(700);
     },
   },
@@ -52,7 +52,7 @@ const SCREENS: { name: string; open: (page: Page) => Promise<void> }[] = [
       await createTrip(page);
       await addExpense(page, { description: "Cena", amount: "100" });
       await tab(page, "Saldi").click();
-      await expect(page.getByRole("button", { name: "Registra", exact: true }).first()).toBeVisible();
+      await expect(page.getByRole("button", { name: "Segna come pagato" }).first()).toBeVisible();
     },
   },
   {

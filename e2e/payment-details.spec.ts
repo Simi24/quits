@@ -79,13 +79,13 @@ test("the history says that someone updated how to get paid, and never prints th
 test("clearing the details hides the Pay action again", async ({ page }) => {
   await seedTrip(page, "Sardegna", [...saraPaid(), saraDetails()]);
   await tab(page, "Saldi").click();
-  await expect(page.getByRole("button", { name: "Paga Sara" })).toHaveCount(2);
+  await expect(page.getByRole("button", { name: "Come pagare Sara" })).toHaveCount(2);
   await tab(page, "Viaggio").click();
   await paySection(page).getByRole("button", { name: "Modifica come ricevere i soldi di Sara" }).click();
   await sheet(page, "Come ricevere i soldi: Sara").getByRole("button", { name: "Togli tutto" }).click();
   await expect(page.getByRole("status")).toHaveText("Dati tolti");
   await tab(page, "Saldi").click();
-  await expect(page.getByRole("button", { name: "Paga Sara" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Come pagare Sara" })).toHaveCount(0);
 });
 
 test("details a participant only inherits through a merge are not offered for clearing: that would change nothing", async ({ page }) => {
@@ -105,7 +105,7 @@ test("Pay offers every method the creditor filled in, then records the payment",
   await tab(page, "Saldi").click();
   const suggestions = page.getByTestId("suggestion");
   await expect(suggestions).toHaveCount(2);
-  await suggestions.first().getByRole("button", { name: "Paga Sara" }).click();
+  await suggestions.first().getByRole("button", { name: "Come pagare Sara" }).click();
 
   const dialog = sheet(page, "Paga Sara");
   await expect(dialog).toContainText("30,00");
@@ -129,8 +129,8 @@ test("a creditor with no details keeps the plain row, and a creditor who is this
   // Simone (this device) paid: Sara and Luca owe him. Nobody has filled anything in.
   await seedTrip(page, "Sardegna", [tripCreated(), expenseCreated("e1", expense({ description: "Cena", amount: 9000 }))]);
   await tab(page, "Saldi").click();
-  await expect(page.getByRole("button", { name: /^Paga / })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Registra", exact: true })).toHaveCount(2);
+  await expect(page.getByRole("button", { name: /^Come pagare / })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Segna come pagato" })).toHaveCount(2);
   await expect(page.getByTestId("payment-hint")).toHaveCount(2);
   await page.getByTestId("payment-hint").first().getByRole("button", { name: "Aggiungi i tuoi dati" }).click();
   await expect(paySection(page).getByRole("heading", { name: "Come ricevere i soldi" })).toBeInViewport();
@@ -144,7 +144,7 @@ test("PayPal opens the profile alone for a currency it does not take, and says s
     saraDetails(),
   ]);
   await tab(page, "Saldi").click();
-  await page.getByTestId("suggestion").first().getByRole("button", { name: "Paga Sara" }).click();
+  await page.getByTestId("suggestion").first().getByRole("button", { name: "Come pagare Sara" }).click();
   const dialog = sheet(page, "Paga Sara");
   await expect(dialog).toContainText("PayPal non prende questa valuta nel link");
   await dialog.getByRole("button", { name: "Apri PayPal" }).click();
@@ -173,7 +173,7 @@ for (const theme of THEMES) {
     await seedTrip(page, "Sardegna", [...saraPaid(), saraDetails()]);
     await applyTheme(page, theme, "system");
     await tab(page, "Saldi").click();
-    await page.getByTestId("suggestion").first().getByRole("button", { name: "Paga Sara" }).click();
+    await page.getByTestId("suggestion").first().getByRole("button", { name: "Come pagare Sara" }).click();
     await expect(sheet(page, "Paga Sara")).toBeVisible();
     await page.waitForTimeout(700);
     expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);

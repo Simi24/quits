@@ -138,7 +138,7 @@ test("settling all suggested payments brings every balance to zero", async ({ pa
 
   await tab(page, "Saldi").click();
   await expect(page.getByTestId("suggestion")).toHaveCount(2);
-  await page.getByRole("button", { name: "Registra tutti i pagamenti suggeriti" }).click();
+  await page.getByRole("button", { name: "Segna tutti come pagati" }).click();
 
   // The celebration lands first; "Bello" puts it away.
   await page.getByRole("dialog", { name: "Tutti pari!" }).getByRole("button", { name: "Bello" }).click();
@@ -157,7 +157,7 @@ test("records a single suggested payment from its ticket, and deletes it with un
   await addExpense(page, { description: "Casa", amount: "90,00" });
 
   await tab(page, "Saldi").click();
-  await page.getByRole("button", { name: "Registra", exact: true }).first().click();
+  await page.getByRole("button", { name: "Segna come pagato" }).first().click();
   const dialog = sheet(page, "Registra un pagamento");
   await expect(dialog.getByLabel("Importo")).toHaveValue("30,00");
   await dialog.getByRole("button", { name: "Registra", exact: true }).click();
@@ -253,7 +253,7 @@ test("reload keeps the trip, the expenses, the payments and who you are", async 
   await createTrip(page);
   await addExpense(page, { description: "Cena", amount: "60,00", payer: "Sara" });
   await tab(page, "Saldi").click();
-  await page.getByRole("button", { name: "Registra", exact: true }).first().click();
+  await page.getByRole("button", { name: "Segna come pagato" }).first().click();
   await sheet(page, "Registra un pagamento").getByRole("button", { name: "Registra", exact: true }).click();
   await tab(page, "Viaggio").click();
   await page.getByRole("button", { name: "Non sei Simone? Cambia" }).click();

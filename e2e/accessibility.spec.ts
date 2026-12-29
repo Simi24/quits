@@ -77,7 +77,7 @@ const SCREENS: { name: string; open: (page: Page) => Promise<void> }[] = [
       await createTrip(page);
       await addExpense(page, { description: "Cena", amount: "100,00" });
       await tab(page, "Saldi").click();
-      await page.getByRole("button", { name: "Registra", exact: true }).first().click();
+      await page.getByRole("button", { name: "Segna come pagato" }).first().click();
       await page.waitForTimeout(700);
     },
   },

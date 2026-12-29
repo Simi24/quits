@@ -28,8 +28,8 @@ export const payment = {
   cleared: "Dati tolti",
   clearedNote: "Togliere i dati li nasconde nell'app, ma come ogni modifica restano nella cronologia e nell'esportazione finché il viaggio non viene eliminato.",
   // Pay (Saldi)
-  pay: "Paga",
-  payFor: (name: string) => `Paga ${name}`,
+  pay: "Come pagare",
+  payFor: (name: string) => `Come pagare ${name}`,
   payTitle: (name: string) => `Paga ${name}`,
   payLead: (amount: string, name: string) => `${amount} a ${name}`,
   payHelp: "Quits non muove soldi: paghi dall'app che scegli e poi segni qui che l'hai fatto.",
