@@ -5,7 +5,9 @@ import { creatorCheck } from "./routes/creator-check.ts";
 import { deleteTrip } from "./routes/delete-trip.ts";
 import { pull } from "./routes/pull.ts";
 import { push } from "./routes/push.ts";
+import { pushKey } from "./routes/push-key.ts";
 import { regenerateLink } from "./routes/regenerate-link.ts";
+import { subscribe, unsubscribe } from "./routes/subscriptions.ts";
 import { restoreTrip } from "./routes/restore-trip.ts";
 
 type Handler = (request: Request, env: Env) => Promise<Response>;
@@ -16,6 +18,9 @@ const routes: Record<string, Partial<Record<"GET" | "POST", Handler>>> = {
   "/api/creator/check": { POST: creatorCheck },
   "/api/push": { POST: push },
   "/api/pull": { GET: pull },
+  "/api/notifications/key": { GET: pushKey },
+  "/api/notifications/subscribe": { POST: subscribe },
+  "/api/notifications/unsubscribe": { POST: unsubscribe },
   "/api/trip/regenerate-link": { POST: regenerateLink },
   "/api/trip/delete": { POST: deleteTrip },
   "/api/trip/restore": { POST: restoreTrip },

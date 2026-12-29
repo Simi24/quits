@@ -41,3 +41,5 @@ export type { RemovalEdit, RemovalPlan } from "./removal.ts";
 export { nextPayer } from "./next-payer.ts";
 export { wrapUp } from "./wrapup.ts";
 export type { WrapUp } from "./wrapup.ts";
+export { eventsFor } from "./notifications.ts";
+export type { NotificationEvent, Recipient } from "./notifications.ts";

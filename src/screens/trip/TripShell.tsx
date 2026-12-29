@@ -3,6 +3,7 @@ import type { SuggestedSettlement } from "../../../domain";
 import { FirstTip, Toast, useSingleFlight } from "../../components";
 import { firstTipVisible, useDevice } from "../../device";
 import { todayIso } from "../../format";
+import { useKeepSubscribed } from "../../notifications";
 import { useTrip } from "../../trip";
 import type { OperationPayload } from "../../trip";
 import { ExpenseDetail, ExpenseSheet } from "../expense";
@@ -47,6 +48,7 @@ export const TripShell = ({ onLeave }: TripShellProps) => {
   const [scrollToPayment, setScrollToPayment] = useState(false);
   const celebration = useCelebration(trip);
   const { toast, show, hide } = useToast();
+  useKeepSubscribed();
 
   // A toast never sits on top of a sheet that has just opened.
   const setSheet = (next: OpenSheet | null) => {

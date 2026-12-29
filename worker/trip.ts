@@ -1,8 +1,13 @@
 import { DurableObject } from "cloudflare:workers";
 import { parseOperation } from "../domain/index.ts";
-import type { StoredOperation } from "../domain/index.ts";
+import type { SequencedOperation, StoredOperation } from "../domain/index.ts";
 import { fieldOf } from "./field.ts";
 import { directoryStub } from "./jurisdiction.ts";
+import { logError } from "./log.ts";
+import { notify } from "./push/notify.ts";
+import type { Subscription } from "./push/subscription-schema.ts";
+import { clearSubscriptions, createSubscriptionTable, removeSubscription, saveSubscription } from "./push/subscriptions.ts";
+import { vapidKeys } from "./push/vapid.ts";
 import { appendOperation, createLogTables, readPage } from "./trip-log.ts";
 import type { DeletedInfo, DeleteOutcome, Gated, Page, PushResult, RestoreOutcome } from "./trip-types.ts";
 
@@ -27,6 +32,7 @@ export class Trip extends DurableObject<Env> {
     super(ctx, env);
     ctx.blockConcurrencyWhile(async () => {
       createLogTables(this.sql);
+      createSubscriptionTable(this.sql);
       this.sql.exec(`CREATE TABLE IF NOT EXISTS trip (
         id INTEGER PRIMARY KEY CHECK (id = 1),
         trip_id TEXT NOT NULL,
@@ -53,9 +59,25 @@ export class Trip extends DurableObject<Env> {
   }
 
   async push(raw: unknown[]): Promise<Gated<PushResult[]>> {
-    return this.whenNotDeleted(() =>
+    const result = this.whenNotDeleted(() =>
       this.ctx.storage.transactionSync(() => raw.map((item) => this.pushOne(item))),
     );
+    // After the answer: a slow or failing push service never delays or fails a write.
+    if (result.status === "ok") this.ctx.waitUntil(this.tell(raw, result.value));
+    return result;
+  }
+
+  async subscribe(subscription: Subscription): Promise<Gated<boolean>> {
+    return this.whenNotDeleted(() => saveSubscription(this.sql, subscription));
+  }
+
+  async unsubscribe(deviceId: string): Promise<Gated<void>> {
+    return this.whenNotDeleted(() => removeSubscription(this.sql, deviceId));
+  }
+
+  /** Whoever held the old link stops hearing from the trip (SPEC.md §3.21). */
+  async forgetSubscriptions(): Promise<void> {
+    clearSubscriptions(this.sql);
   }
 
   async pull(after: number, limit: number): Promise<Gated<Page>> {
@@ -88,6 +110,7 @@ export class Trip extends DurableObject<Env> {
     const result = this.whenNotDeleted(() =>
       this.ctx.storage.transactionSync(() => {
         this.sql.exec("UPDATE trip SET deleted_at = ?, deleted_by = ?", now, operation.by);
+        clearSubscriptions(this.sql);
         const { seq } = appendOperation(this.sql, operation);
         this.sql.exec("INSERT INTO deletions (op_id, seq, deleted_at, deleted_by) VALUES (?, ?, ?, ?)", operation.id, seq, now, operation.by);
         return { seq, ...deletedInfo(now, operation.by), alreadyApplied: false };
@@ -136,6 +159,25 @@ export class Trip extends DurableObject<Env> {
       const attempts = (await this.ctx.storage.get<number>(PURGE_ATTEMPTS_KEY)) ?? 0;
       await this.ctx.storage.put(PURGE_ATTEMPTS_KEY, attempts + 1);
       await this.ctx.storage.setAlarm(Date.now() + Math.min(PURGE_RETRY_BASE_MS * 2 ** attempts, PURGE_RETRY_MAX_MS));
+    }
+  }
+
+  private async tell(raw: unknown[], results: PushResult[]): Promise<void> {
+    const keys = vapidKeys(this.env);
+    const appended = new Set(results.flatMap((r) => (r.status === "appended" ? [r.id] : [])));
+    if (!keys || appended.size === 0) return;
+    try {
+      const log: SequencedOperation[] = this.sql
+        .exec<{ seq: number; op: string }>("SELECT seq, op FROM ops ORDER BY seq")
+        .toArray()
+        .map((row) => ({ seq: row.seq, operation: JSON.parse(row.op) as StoredOperation }));
+      const added = raw.flatMap((item) => {
+        const parsed = parseOperation(item);
+        return parsed.ok && appended.has(parsed.operation.id) ? [parsed.operation] : [];
+      });
+      await notify({ sql: this.sql, tripId: this.row().trip_id, log, added, keys });
+    } catch (error) {
+      logError("push", error);
     }
   }
 

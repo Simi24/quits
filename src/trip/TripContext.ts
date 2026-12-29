@@ -40,6 +40,10 @@ export interface TripValue {
   regenerateLink: () => Promise<ActionResult<{ token: string }>>;
   deleteTrip: () => Promise<ActionResult>;
   restoreTrip: () => Promise<ActionResult>;
+  /** This device asked for the trip's notifications. */
+  notify: boolean;
+  /** Reads the trip from the device again, after a change made outside the log. */
+  reload: () => Promise<void>;
   /** The link to share, when this device has one. */
   token: string | null;
 }

@@ -2,6 +2,7 @@
 import { tripIdsWithPending } from "../db";
 import { openTabChannel, syncPendingTrips, syncTrip, OUTBOX_TAG } from "../sync";
 import { api, store } from "../sync/client";
+import { handleNotifications } from "./notifications";
 import { cacheNameFor, isShellCache, precacheUrls } from "./precache";
 import type { PrecacheEntry } from "./precache";
 
@@ -49,6 +50,8 @@ self.addEventListener("fetch", (event) => {
     }),
   );
 });
+
+handleNotifications();
 
 // Background Sync (Chromium): the browser wakes the worker when the network is back, even with the app closed.
 // The token is read from IndexedDB, never from a cookie, and goes in `Authorization` (SPEC.md §5.4).

@@ -111,6 +111,9 @@ export const markTripUsed = (tripId: string) => updateMeta(tripId, (meta) => ({ 
 /** Remembers who this device is in the trip. */
 export const setMe = (tripId: string, meId: string) => updateMeta(tripId, (meta) => ({ ...meta, meId }));
 
+/** Whether this device asked for the trip's notifications. */
+export const setNotify = (tripId: string, notify: boolean) => updateMeta(tripId, (meta) => ({ ...meta, notify }));
+
 /** Remembers that a conflict was seen, so its icon and notice go away on this device. */
 export const dismissConflict = (tripId: string, winnerOpId: string) =>
   updateMeta(tripId, (meta) => ({ ...meta, seenConflicts: [...new Set([...meta.seenConflicts, winnerOpId])] }));

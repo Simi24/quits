@@ -130,6 +130,8 @@ export const TripProvider = ({ tripId, fallback, children }: TripProviderProps) 
       regenerateLink: () => serverAction({ type: "LinkRegenerated" }, (t, operation) => regenerateLink({ api, store }, tripId, t, operation)),
       deleteTrip: () => serverAction({ type: "TripDeleted" }, (t, operation) => deleteTrip({ api, store }, tripId, t, operation)),
       restoreTrip: () => serverAction({ type: "TripRestored" }, (t, operation) => restoreTrip({ api, store }, tripId, t, operation)),
+      notify: stored.meta.notify ?? false,
+      reload,
       token,
     } as TripValue;
   }, [stored, trip, tripId, meId, mergedAway?.fromId, operations, status, pending, record, recordMany, chooseMe, dismiss, serverAction, token, lang]);

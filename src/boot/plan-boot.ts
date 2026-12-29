@@ -5,6 +5,8 @@ export interface BootInput {
   fragmentToken: string;
   /** Started from the installed app's `start_url` (`/v/?source=pwa`). */
   fromApp: boolean;
+  /** The trip a tapped notification is about (SPEC.md §3.21). */
+  askedTripId?: string | null;
   /** Trips already in IndexedDB, most recently used first. */
   storedTripIds: string[];
   lastTripId: string | null;
@@ -25,12 +27,14 @@ export interface BootPlan {
  * How a start finds its trip (SPEC.md §5.5): link fragment, then IndexedDB, then the cookie bridge.
  * The bridge only fills an empty IndexedDB: it is a copy for iOS, never a second source of truth.
  */
-export function planBoot({ fragmentToken, fromApp, storedTripIds, lastTripId, bridge }: BootInput): BootPlan {
+export function planBoot({ fragmentToken, fromApp, askedTripId, storedTripIds, lastTripId, bridge }: BootInput): BootPlan {
   const restoring = storedTripIds.length === 0 && bridge !== null;
   const restore = restoring ? bridge.trips : [];
   const deviceId = restoring ? bridge.deviceId : null;
 
   if (fragmentToken) return { open: { kind: "link", token: fragmentToken }, restore, deviceId };
+
+  if (askedTripId && storedTripIds.includes(askedTripId)) return { open: { kind: "trip", tripId: askedTripId }, restore, deviceId };
 
   const [mostRecent] = storedTripIds.length > 0 ? storedTripIds : restore.map((entry) => entry.tripId);
   if (!mostRecent) return { open: { kind: "landing" }, restore, deviceId };
