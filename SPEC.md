@@ -46,14 +46,16 @@ Implementation is done by agents (ralph-gh, [#7](https://github.com/Simi24/quits
 ### 2.1 In
 Everything in [§3](#3-domain-model) to [§8](#8-charts). In short ([map](https://github.com/Simi24/quits/issues/1), [#5](https://github.com/Simi24/quits/issues/5)): add, edit, delete and restore expenses; several payers per expense; split equally (also among a subset), by exact amounts, by percentages, by shares; refunds; balances and suggested settlements; settlements (also partial) and "Registra tutti i pagamenti suggeriti"; sharing the settle-up recap as plain text (decided under delegation, 2026-10-09); the history of every change; offline conflicts; categories (standard and per trip); the Pro features Splitwise charges for: unlimited expenses, no ads, default split, totals screen, local search (offline too), CSV export and JSON backup of the operations, and eight charts. Also (decided under delegation, 2026-10-09): **payment details** (how each participant wants to receive money) and one-tap ways to pay a suggested settlement ([§3.16](#316-payment-details)).
 
+Added by the author on 2026-12-29, in the order they are to be built: **who pays next** ([§3.18](#318-who-pays-next)), **expense notes** ([§3.19](#319-expense-notes)), the **trip wrap-up** ([§3.20](#320-trip-wrap-up)), **notifications** ([§3.21](#321-notifications)), **expenses in another currency** ([§3.22](#322-expenses-in-another-currency)).
+
 ### 2.2 Later (fog: not built, not specified)
 From the map's "Not yet specified" and the fog of [#5](https://github.com/Simi24/quits/issues/5) and [#6](https://github.com/Simi24/quits/issues/6):
 - Real-time updates (WebSocket with hibernation on the Durable Object), only if ~30 s polling is not enough.
 - Trip creation open to anyone (Turnstile + per-device limit), only if needed.
-- Comments and notes on expenses; itemized split; receipt photos and later scanning (storage, offline, privacy); comparing trips (no accounts, only those opened on the phone); "chi paga la prossima".
+- A QR code of the trip link, shown on screen; comments on expenses (notes are in, [§3.19](#319-expense-notes)); itemized split; receipt photos and later scanning (storage, offline, privacy); comparing trips (no accounts, only those opened on the phone).
 
 ### 2.3 Out of scope
-([map](https://github.com/Simi24/quits/issues/1), [#5](https://github.com/Simi24/quits/issues/5)) Email or push notifications; 1:1 expenses outside a trip; permanent groups; currency conversion; import from Splitwise; payments inside the app; the **adjustment** split method.
+([map](https://github.com/Simi24/quits/issues/1), [#5](https://github.com/Simi24/quits/issues/5)) Email notifications (push is in, [§3.21](#321-notifications)); 1:1 expenses outside a trip; permanent groups; converting a whole trip to another currency (single expenses in another currency are in, [§3.22](#322-expenses-in-another-currency)); import from Splitwise; payments inside the app; the **adjustment** split method.
 
 ---
 
@@ -193,6 +195,30 @@ The trip's operations in order, **never erasable**; deleted expenses and settlem
 - Guarded by `domain/identity-changed.test.ts`, `worker/sync.test.ts` and `e2e/identity.spec.ts`.
 
 ---
+
+### 3.18 Who pays next
+(decided by the author, 2026-12-29) Saldi suggests who should pay the next shared cost, to leave fewer settlements at the end: the participant with the **most negative balance**, ties by order of entry. It is said in words, is hidden when nobody owes anything, is derived from the balances (no operation, same answer on every device) and obliges nobody.
+
+### 3.19 Expense notes
+(decided by the author, 2026-12-29) An expense can carry an **optional free-text note** ("c'era anche il parcheggio"), written and edited in the expense sheet and read in the expense detail. It is part of the expense snapshot, so edits, history, conflicts and restore treat it like any other field, and it is in the JSON backup and the CSV export. It is not a comment thread ([§2.2](#22-later-fog-not-built-not-specified)).
+
+### 3.20 Trip wrap-up
+(decided by the author, 2026-12-29) A screen to look back at the trip and share it: at least the **total spent**, the **biggest expense** and **who advanced the most**. It is derived from the fold, works offline and uses the figures of [§3.11](#311-totals).
+
+### 3.21 Notifications
+(decided by the author, 2026-12-29; until then out of scope) **Web Push**, opt-in per trip and per device.
+- Asked only after a tap on "Avvisami" inside the trip, never on opening. On iOS it works only for the app added to the Home Screen (iOS 16.4+): elsewhere on iOS the control explains how to install first.
+- Sent only when: an expense **that involves you** (payer or in the split) is added, with close ones grouped; someone records a **settlement towards you**; the **trip is closed**. Never for your own actions.
+- The Worker sends when it sequences the operation, so a change made offline notifies once it syncs.
+- Subscriptions are stored with the trip (EU Durable Object), one per device and trip, and are **deleted when the link is regenerated or the trip is deleted**, and when the push service reports them gone. They are never in the operation log and never logged.
+- The privacy page changes, and **its new text needs the author's approval** before release.
+
+### 3.22 Expenses in another currency
+(decided by the author, 2026-12-29; until then out of scope) The trip keeps **one currency**; an expense may be entered in another one.
+- The **rate is fixed when the expense is entered** and never recalculated, so balances do not move on their own.
+- The app proposes the reference rate of the expense date ([Frankfurter](https://www.frankfurter.dev/docs/)); the user can correct it, or type the **trip-currency amount actually charged**, which includes the bank's fees.
+- Offline: the last downloaded rate, or typed by hand.
+- The expense keeps the original amount, the original currency and the trip-currency amount. The **trip-currency amount, an integer in minor units, is the only one that balances, splits and charts use**.
 
 ## 4. Access without accounts
 
@@ -749,7 +775,16 @@ No ticket decided these. **Group A**, the decisions that needed the author, was 
 - **G-A20 App icon and manifest colours**: §7.4, §5.4.
 - **G-A21 Operation schema evolution**: §3.13, §5.1, §6.2, §5.4 (update prompt).
 
+### Closed under delegation (2026-12-29)
+The author delegated these, asking to favour the user experience:
+- Wrap-up ([§3.20](#320-trip-wrap-up)): shared as an **image**, as plain text where the device cannot share a file; opened from Saldi, at any time.
+- Another currency ([§3.22](#322-expenses-in-another-currency)): everything typed in the sheet (amount, several payers, exact amounts) is **in the currency paid**; the app converts.
+- Notifications ([§3.21](#321-notifications)): the text **shows the description and the amount**.
+- Snapshot fields for notes and currencies: **optional fields in the current version, written only when used, no version bump**. An app that predates them holds those operations back until it updates, as for a new kind ([§3.13](#313-operations)); a bump would not behave better.
+- Exchange rates are asked **through the Worker**, so no third party sees the user's IP address.
+
 ### Group B: implementation details, fixed in the slice
+- **Features of 2026-12-29**: the grouping window of notifications and how Web Push is signed and sent (any library is justified in [§9.2](#92-dependencies) first).
 Where a decision under delegation already fixed part of an item, that part is no longer open: in G-B1 the `403`/`410 link_changed`/`410 trip_deleted` answers and the paths `POST /api/trips` and `POST /api/creator/check` (the other endpoint paths of §6.2 are fixed with G-B1); in G-B2 the `Creator <code>` scheme (the trip-token scheme stays open); in G-B3 the secret name `CREATOR_CODES`; in G-B9 the script location `scripts/creator-codes.ts`.
 - Fixed in S4 (server side): `scripts/creator-codes.ts` has `add <label>`, `revoke <label>`, `list` and `sync` (re-uploads the secret when an upload failed; added because the file is saved before the upload). The code is shown once, before the upload. The secret and the JSON file are a list of `{ label, hash }` (hash: lowercase hex SHA-256 of the code trimmed and upper-cased). `QUITS_CONFIG_DIR` overrides `~/.config/quits` (tests use it).
 - **G-B1** Exact field names of operations and API bodies (S1, from the zod schemas); HTTP status codes and error bodies (S3); pull page size.
