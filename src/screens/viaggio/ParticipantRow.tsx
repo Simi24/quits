@@ -9,10 +9,12 @@ interface ParticipantRowProps {
   participant: { id: string; name: string };
   onRemoved: (name: string) => void;
   onMerge: (id: string) => void;
+  /** Removing someone who is in something needs a look first. */
+  onReview: (id: string) => void;
 }
 
-/** A participant: name, shares when the default split counts them, rename, remove when unused, merge (SPEC.md §3.3). */
-export const ParticipantRow = ({ participant, onRemoved, onMerge }: ParticipantRowProps) => {
+/** A participant: name, shares when the default split counts them, rename, remove, merge (SPEC.md §3.3). */
+export const ParticipantRow = ({ participant, onRemoved, onMerge, onReview }: ParticipantRowProps) => {
   const { t } = useDevice();
   const { trip, meId, record } = useTrip();
   const [editing, setEditing] = useState(false);
@@ -20,7 +22,7 @@ export const ParticipantRow = ({ participant, onRemoved, onMerge }: ParticipantR
   const shares = trip.defaultSplit.method === "shares" ? (trip.defaultSplit.shares[participant.id] ?? 1) : null;
   const clash = trip.participants.some((p) => p.id !== participant.id && p.name.toLowerCase() === name.trim().toLowerCase());
   // Whoever this device is stays in the trip: removing them would leave the device with nobody to be.
-  const removable = participant.id !== meId && canRemoveParticipant(trip, participant.id);
+  const removable = participant.id !== meId;
 
   const save = async () => {
     if (!name.trim() || clash) return;
@@ -28,6 +30,7 @@ export const ParticipantRow = ({ participant, onRemoved, onMerge }: ParticipantR
     setEditing(false);
   };
   const remove = async () => {
+    if (!canRemoveParticipant(trip, participant.id)) return onReview(participant.id);
     await record({ type: "ParticipantRemoved", participantId: participant.id });
     onRemoved(participant.name);
   };

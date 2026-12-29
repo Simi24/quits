@@ -74,19 +74,37 @@ test("a device that was X becomes Y and is told", async ({ page }) => {
   await expect(page.getByTestId("me-label")).toHaveText("Sei Sara");
 });
 
-test("someone is removed only while they are in nothing", async ({ page }) => {
+test("someone in nothing is removed at once, someone in an expense after a look at what changes", async ({ page }) => {
   await createTrip(page);
+  await addExpense(page, { description: "Cena", amount: "30,00" });
   await tab(page, "Viaggio").click();
-  // The device's own person stays; Sara and Luca appear in no expense yet.
+  // The device's own person stays.
   await expect(page.getByRole("button", { name: "Togli Simone" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Togli Luca" })).toBeVisible();
   await page.getByRole("button", { name: "Togli Luca" }).click();
+  const dialog = sheet(page, "Togli Luca");
+  const summary = dialog.getByTestId("removal-summary");
+  await expect(summary).toContainText("1 spesa viene ridivisa senza Luca.");
+  await expect(summary).toContainText("Il saldo di Sara passa da -10,00 € a -15,00 €.");
+  await dialog.getByRole("button", { name: "Togli Luca" }).click();
+  await expect(dialog).toBeHidden();
   await expect(page.getByText("Luca tolto dai partecipanti")).toBeVisible();
   await expect(page.getByRole("button", { name: "Rinomina Luca" })).toHaveCount(0);
 
-  await addExpense(page, { description: "Cena", amount: "20,00" });
+  await tab(page, "Saldi").click();
+  await expect(page.getByTestId("balance-row")).toHaveCount(2);
+  await expect(page.getByTestId("balance-hero")).toHaveText(/Ti devono 15,00/);
+});
+
+test("removing someone who paid waits, and leads to the expense to fix", async ({ page }) => {
+  await createTrip(page);
+  await addExpense(page, { description: "Cena", amount: "30,00", payer: "Luca" });
   await tab(page, "Viaggio").click();
-  await expect(page.getByRole("button", { name: "Togli Sara" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Togli Luca" }).click();
+  const dialog = sheet(page, "Togli Luca");
+  await expect(dialog.getByTestId("removal-blockers")).toContainText("Spese pagate da Luca");
+  await expect(dialog.getByRole("button", { name: "Togli Luca" })).toHaveCount(0);
+  await dialog.getByRole("button", { name: /Cena/ }).click();
+  await expect(sheet(page, "Modifica spesa")).toBeVisible();
 });
 
 test("the currency can change until there is an expense, then it is disabled with the reason", async ({ page }) => {

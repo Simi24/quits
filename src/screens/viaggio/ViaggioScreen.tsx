@@ -20,10 +20,12 @@ import { TripLinkSection } from "./TripLinkSection";
 interface ViaggioScreenProps {
   notify: (text: string) => void;
   onOpenHistory: () => void;
+  onOpenExpense: (id: string) => void;
+  onOpenSettlement: (id: string) => void;
 }
 
 /** Viaggio: identity, the trip's name and dates, participants, default split, categories, currency, export, this device, the footer (SPEC.md §7.6 item 12). */
-export const ViaggioScreen = ({ notify, onOpenHistory }: ViaggioScreenProps) => {
+export const ViaggioScreen = ({ notify, onOpenHistory, onOpenExpense, onOpenSettlement }: ViaggioScreenProps) => {
   const { t } = useDevice();
   const { trip } = useTrip();
   return (
@@ -33,7 +35,7 @@ export const ViaggioScreen = ({ notify, onOpenHistory }: ViaggioScreenProps) => 
       {/* Keyed by what they show, so a change that arrives from elsewhere (a rename, a merge) resets the form. */}
       <TripDetailsSection key={`${trip.name}|${trip.from}|${trip.to}`} onSaved={() => notify(t.manage.tripSaved)} />
       <TripLinkSection notify={notify} />
-      <ParticipantsSection notify={notify} />
+      <ParticipantsSection notify={notify} onOpenExpense={onOpenExpense} onOpenSettlement={onOpenSettlement} />
       <PaymentDetailsSection notify={notify} />
       <DefaultSplitSection key={JSON.stringify(trip.defaultSplit)} onSaved={() => notify(t.expenses.savedEdit)} />
       <CategoriesSection notify={notify} />

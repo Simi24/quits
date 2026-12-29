@@ -76,7 +76,11 @@ The domain is an append-only operation log ([#3](https://github.com/Simi24/quits
 
 ### 3.3 Participants
 - A participant is only a **name inside one trip**; there are no accounts. A participant may stand for one person or for a unit that pays together: a couple is **one participant** ("Giulia e Marco") with 2 shares in the default split; both people pick that name in "chi sei?". Who wants separate balances creates two participants ([#9](https://github.com/Simi24/quits/issues/9)).
-- **Add** at any time (a new participant gets 1 share in a by-shares default split, as in the prototype). **Rename** always. **Remove** only if the participant appears in no expense and no settlement ([#5](https://github.com/Simi24/quits/issues/5)).
+- **Add** at any time (a new participant gets 1 share in a by-shares default split, as in the prototype). **Rename** always. **Remove** anyone but the device's own participant (changed by the author, 2026-12-29; before: only who appears in no expense and no settlement, [#5](https://github.com/Simi24/quits/issues/5)). `ParticipantRemoved` still applies only to someone who appears in no live expense or settlement; the app gets there in one confirmed step:
+  - For someone in no expense or settlement, removal is immediate.
+  - Otherwise a confirmation lists the expenses that change and how the balances move, then writes one `ExpenseEdited` per expense followed by `ParticipantRemoved`.
+  - The removed participant's part goes to the others **in proportion** to what they had: equal splits stay equal, shares keep their weights, percentages and exact amounts are scaled with largest remainder, ties by order of entry.
+  - It is **blocked**, with a link to each thing to fix, when they paid an expense, are the only one in a split, are in a settlement, or have someone merged into them.
 - **Merge** folds one participant into another, for duplicates created offline ([#5](https://github.com/Simi24/quits/issues/5)). Semantics (decided under delegation, 2026-10-05):
   - "Unisci X in Y" is offered from the participant settings, with a confirmation summary of what will change. The user picks the survivor **Y**; Y keeps **Y's position in the order of entry** for tie-breaks.
   - In the fold, every reference to X becomes Y. In an expense where both appear: payer amounts are summed; exact amounts are summed; percentages are summed; shares are summed; an equal split counts Y once. In the default split, X's shares are added to Y's.

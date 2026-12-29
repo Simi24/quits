@@ -9,7 +9,7 @@ export const manage: Dictionary["manage"] = {
   currencyChange: "Trip currency",
   currencyChanged: "Currency changed",
   remove: "Remove",
-  removeRule: "You can only remove someone who is in no expense or settlement. Renaming is always possible.",
+  removeRule: "If you remove someone who is in an expense, you see what changes first. Renaming is always possible.",
   removed: (n) => `${n} removed from the participants`,
   mergeAction: "Merge",
   mergeTitle: (x) => `Merge ${x}`,
