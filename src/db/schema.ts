@@ -64,6 +64,8 @@ export interface DeviceRecord {
   installHintShown: boolean;
   /** The first-use tip beside "+" was dismissed, or an expense was recorded: it is never shown again on this device (SPEC.md §7.6). */
   tipSeen: boolean;
+  /** The last exchange rate seen for each pair, for expenses added with no connection. */
+  rates?: Record<string, { rate: number; date: string }>;
 }
 
 export interface QuitsDb extends DBSchema {

@@ -17,6 +17,14 @@ export type RemovalPlan = {
   merged: boolean;
 };
 
+/** What was typed in another currency, without them: the next edit starts from the same division. */
+function originalWithout(original: NonNullable<ExpenseSnapshot["original"]>, id: ParticipantId, order: ParticipantId[]) {
+  const payers = original.payers.filter((p) => p.participantId !== id);
+  if (!original.exact) return { ...original, payers };
+  const split = splitWithout({ method: "exact", amounts: original.exact }, id, original.amount, order);
+  return { ...original, payers, exact: split?.method === "exact" ? split.amounts : original.exact };
+}
+
 export const isRemovalBlocked = (plan: RemovalPlan): boolean =>
   plan.merged || plan.paidExpenseIds.length > 0 || plan.onlyTheirExpenseIds.length > 0 || plan.settlementIds.length > 0;
 
@@ -45,8 +53,10 @@ export function planRemoval(trip: Trip, id: ParticipantId): RemovalPlan {
       plan.onlyTheirExpenseIds.push(record.id);
       continue;
     }
-    const payers = snapshot.payers.filter((p) => p.participantId !== id);
-    plan.edits.push({ expenseId: record.id, baseOpId: record.versions.at(-1)!.opId, expense: { ...snapshot, payers, split } });
+    const without = (payers: ExpenseSnapshot["payers"]) => payers.filter((p) => p.participantId !== id);
+    const expense = { ...snapshot, payers: without(snapshot.payers), split };
+    if (snapshot.original) expense.original = originalWithout(snapshot.original, id, order);
+    plan.edits.push({ expenseId: record.id, baseOpId: record.versions.at(-1)!.opId, expense });
   }
   return plan;
 }

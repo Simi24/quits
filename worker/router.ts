@@ -5,6 +5,7 @@ import { creatorCheck } from "./routes/creator-check.ts";
 import { deleteTrip } from "./routes/delete-trip.ts";
 import { pull } from "./routes/pull.ts";
 import { push } from "./routes/push.ts";
+import { rate } from "./routes/rate.ts";
 import { pushKey } from "./routes/push-key.ts";
 import { regenerateLink } from "./routes/regenerate-link.ts";
 import { subscribe, unsubscribe } from "./routes/subscriptions.ts";
@@ -18,6 +19,7 @@ const routes: Record<string, Partial<Record<"GET" | "POST", Handler>>> = {
   "/api/creator/check": { POST: creatorCheck },
   "/api/push": { POST: push },
   "/api/pull": { GET: pull },
+  "/api/rate": { GET: rate },
   "/api/notifications/key": { GET: pushKey },
   "/api/notifications/subscribe": { POST: subscribe },
   "/api/notifications/unsubscribe": { POST: unsubscribe },

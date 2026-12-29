@@ -19,7 +19,7 @@ const quote = (cell: string) => (/[",\r\n]/.test(cell) ? `"${cell.replaceAll('"'
 export function buildExpensesCsv(trip: Trip, lang: Locale): string {
   const digits = minorDigits(trip.currency);
   const people = trip.participants;
-  const header = [...FIXED_COLUMNS, ...people.map((p) => textCell(`paid ${p.name}`)), ...people.map((p) => textCell(`share ${p.name}`)), "note"];
+  const header = [...FIXED_COLUMNS, ...people.map((p) => textCell(`paid ${p.name}`)), ...people.map((p) => textCell(`share ${p.name}`)), "note", "original_amount", "original_currency"];
   const rows = trip.expenses
     .filter((e) => !e.deleted)
     .map((e, order) => ({ e, order }))
@@ -40,6 +40,8 @@ export function buildExpensesCsv(trip: Trip, lang: Locale): string {
         ...people.map((p) => decimal(payers.find((x) => x.participantId === p.id)?.amount ?? 0, digits)),
         ...people.map((p) => decimal(shares[p.id] ?? 0, digits)),
         textCell(snapshot.note ?? ""),
+        snapshot.original ? decimal(snapshot.original.amount, minorDigits(snapshot.original.currency)) : "",
+        snapshot.original?.currency ?? "",
       ];
     });
   return [header, ...rows].map((row) => row.map(quote).join(",")).join("\r\n") + "\r\n";
