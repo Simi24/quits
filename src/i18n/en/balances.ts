@@ -34,4 +34,6 @@ export const balances: Dictionary["balances"] = {
   setRestored: "Settlement restored",
   evenStamp: "EVEN",
   you: "you",
+  nextPayer: (n) => `${n} could pay the next one`,
+  nextPayerYou: "You could pay the next one",
 };

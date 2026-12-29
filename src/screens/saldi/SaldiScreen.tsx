@@ -7,6 +7,7 @@ import { useDevice } from "../../device";
 import { useTrip } from "../../trip";
 import { BalanceRow } from "./BalanceRow";
 import { BalancesHero } from "./BalancesHero";
+import { NextPayer } from "./NextPayer";
 import { RecapSheet } from "./RecapSheet";
 import { SuggestedList } from "./SuggestedList";
 import { TotaliView } from "./TotaliView";
@@ -64,6 +65,7 @@ export const SaldiScreen = ({ onRecord, onRecordAll, onPay, onAddPaymentDetails,
       ) : (
         <>
           <BalancesHero mine={owed[meId] ?? 0} allEven={allEven} />
+          {readOnly ? null : <NextPayer />}
           <ul>
             {trip.participants.map((p) => (
               <BalanceRow key={p.id} participant={p} balance={owed[p.id] ?? 0} />
