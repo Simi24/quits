@@ -775,14 +775,16 @@ No ticket decided these. **Group A**, the decisions that needed the author, was 
 - **G-A20 App icon and manifest colours**: §7.4, §5.4.
 - **G-A21 Operation schema evolution**: §3.13, §5.1, §6.2, §5.4 (update prompt).
 
-### Open for the author (features of 2026-12-29)
-Asked in the issue of the slice, before it is built; not to be filled in:
-- Wrap-up ([§3.20](#320-trip-wrap-up)): shared as plain text or as an image; where it is opened from and whether only on a closed trip.
-- Another currency ([§3.22](#322-expenses-in-another-currency)): in which currency several payers and an exact-amount split are typed.
-- Notifications ([§3.21](#321-notifications)): whether amounts and descriptions show in the notification text (lock screen).
+### Closed under delegation (2026-12-29)
+The author delegated these, asking to favour the user experience:
+- Wrap-up ([§3.20](#320-trip-wrap-up)): shared as an **image**, as plain text where the device cannot share a file; opened from Saldi, at any time.
+- Another currency ([§3.22](#322-expenses-in-another-currency)): everything typed in the sheet (amount, several payers, exact amounts) is **in the currency paid**; the app converts.
+- Notifications ([§3.21](#321-notifications)): the text **shows the description and the amount**.
+- Snapshot fields for notes and currencies: **optional fields in the current version, written only when used, no version bump**. An app that predates them holds those operations back until it updates, as for a new kind ([§3.13](#313-operations)); a bump would not behave better.
+- Exchange rates are asked **through the Worker**, so no third party sees the user's IP address.
 
 ### Group B: implementation details, fixed in the slice
-- **Features of 2026-12-29**: how the expense snapshot gains the note and the original-currency fields (a shape change of an existing kind, [§3.13](#313-operations): decide the versioning once for both); the grouping window of notifications and how Web Push is signed and sent (any library is justified in [§9.2](#92-dependencies) first); whether the app asks for rates directly or through the Worker.
+- **Features of 2026-12-29**: the grouping window of notifications and how Web Push is signed and sent (any library is justified in [§9.2](#92-dependencies) first).
 Where a decision under delegation already fixed part of an item, that part is no longer open: in G-B1 the `403`/`410 link_changed`/`410 trip_deleted` answers and the paths `POST /api/trips` and `POST /api/creator/check` (the other endpoint paths of §6.2 are fixed with G-B1); in G-B2 the `Creator <code>` scheme (the trip-token scheme stays open); in G-B3 the secret name `CREATOR_CODES`; in G-B9 the script location `scripts/creator-codes.ts`.
 - Fixed in S4 (server side): `scripts/creator-codes.ts` has `add <label>`, `revoke <label>`, `list` and `sync` (re-uploads the secret when an upload failed; added because the file is saved before the upload). The code is shown once, before the upload. The secret and the JSON file are a list of `{ label, hash }` (hash: lowercase hex SHA-256 of the code trimmed and upper-cased). `QUITS_CONFIG_DIR` overrides `~/.config/quits` (tests use it).
 - **G-B1** Exact field names of operations and API bodies (S1, from the zod schemas); HTTP status codes and error bodies (S3); pull page size.
