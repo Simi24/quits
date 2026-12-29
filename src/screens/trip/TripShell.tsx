@@ -11,6 +11,7 @@ import { InAppBanner, InstallHint } from "../install";
 import { PaySheet, SaldiScreen, SettlementDetail, SettlementSheet } from "../saldi";
 import { SpeseScreen } from "../spese";
 import { ViaggioScreen } from "../viaggio";
+import { WrapUpSheet } from "../wrapup";
 import { Fab } from "./Fab";
 import { MergedNotice } from "./MergedNotice";
 import { PariCelebration } from "./PariCelebration";
@@ -27,7 +28,8 @@ type OpenSheet =
   | { kind: "expense"; editingId: string | null }
   | { kind: "settle"; prefill: SuggestedSettlement | null }
   | { kind: "pay"; suggestion: SuggestedSettlement }
-  | { kind: "settlement"; id: string };
+  | { kind: "settlement"; id: string }
+  | { kind: "wrapup" };
 
 interface TripShellProps {
   onLeave: () => void;
@@ -112,6 +114,7 @@ export const TripShell = ({ onLeave }: TripShellProps) => {
             onRecord={(prefill) => setSheet({ kind: "settle", prefill })}
             onRecordAll={(s) => void settleAll.run(s)}
             notify={(text) => show({ text })}
+            onOpenWrapUp={() => setSheet({ kind: "wrapup" })}
             onPay={(suggestion) => setSheet({ kind: "pay", suggestion })}
             onAddPaymentDetails={() => {
               setScrollToPayment(true);
@@ -195,6 +198,7 @@ export const TripShell = ({ onLeave }: TripShellProps) => {
           }}
         />
       ) : null}
+      {sheet?.kind === "wrapup" ? <WrapUpSheet onClose={() => setSheet(null)} notify={(text) => show({ text })} /> : null}
       {openedSettlement ? (
         <SettlementDetail
           settlement={openedSettlement}
