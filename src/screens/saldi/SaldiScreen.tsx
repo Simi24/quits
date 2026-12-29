@@ -1,4 +1,4 @@
-import { HandCoins, Scales } from "@phosphor-icons/react";
+import { HandCoins, Receipt, Scales } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 import { balances, suggestSettlements } from "../../../domain";
 import type { SuggestedSettlement } from "../../../domain";
@@ -21,10 +21,11 @@ interface SaldiScreenProps {
   onPay: (suggestion: SuggestedSettlement) => void;
   onAddPaymentDetails: () => void;
   notify: (text: string) => void;
+  onOpenWrapUp: () => void;
 }
 
 /** Two views in one tab: Saldi, balances and suggested settlements, and Totali (SPEC.md §7.6 item 8). */
-export const SaldiScreen = ({ onRecord, onRecordAll, onPay, onAddPaymentDetails, notify }: SaldiScreenProps) => {
+export const SaldiScreen = ({ onRecord, onRecordAll, onPay, onAddPaymentDetails, notify, onOpenWrapUp }: SaldiScreenProps) => {
   const { t } = useDevice();
   const { trip, meId, readOnly } = useTrip();
   const [view, setView] = useState<View>("saldi");
@@ -73,6 +74,12 @@ export const SaldiScreen = ({ onRecord, onRecordAll, onPay, onAddPaymentDetails,
           </ul>
           <SuggestedList suggestions={suggestions} onRecord={onRecord} onRecordAll={() => onRecordAll(suggestions)} onRecordOther={() => onRecord(null)} onShare={() => void recap.share()} onPay={onPay} onAddPaymentDetails={onAddPaymentDetails} />
         </>
+      )}
+      {empty ? null : (
+        <Button wide variant="ghost" onClick={onOpenWrapUp}>
+          <Receipt size={20} weight="fill" aria-hidden="true" />
+          {t.wrapup.open}
+        </Button>
       )}
       {recap.manualText ? <RecapSheet text={recap.manualText} onClose={recap.closeManual} /> : null}
     </div>

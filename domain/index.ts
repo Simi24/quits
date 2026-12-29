@@ -39,3 +39,5 @@ export type { PaymentAction } from "./payment-links.ts";
 export { isRemovalBlocked, planRemoval } from "./removal.ts";
 export type { RemovalEdit, RemovalPlan } from "./removal.ts";
 export { nextPayer } from "./next-payer.ts";
+export { wrapUp } from "./wrapup.ts";
+export type { WrapUp } from "./wrapup.ts";
