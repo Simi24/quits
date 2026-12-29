@@ -8,6 +8,7 @@ import { manage } from "./manage";
 import { alerts } from "./alerts";
 import { removal } from "./removal";
 import { wrapup } from "./wrapup";
+import { graph } from "./graph";
 import { onboarding } from "./onboarding";
 import { privacy } from "./privacy";
 import { payment } from "./payment";
@@ -17,4 +18,4 @@ import { shell } from "./shell";
 import { sync } from "./sync";
 import { totals } from "./totals";
 
-export const en: Dictionary = { shell, create, expenses, balances, charts, settings, manage, removal, wrapup, totals, sync, history, privacy, onboarding, pwa, payment, alerts };
+export const en: Dictionary = { shell, create, expenses, balances, charts, settings, manage, removal, wrapup, totals, sync, history, privacy, onboarding, pwa, payment, alerts, graph };

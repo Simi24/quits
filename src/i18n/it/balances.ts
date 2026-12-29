@@ -6,7 +6,7 @@ export const balances = {
   owes: (c: string) => `deve dare ${c}`,
   isEven: "è pari",
   suggested: "Pagamenti suggeriti",
-  suggestedHelp: "Quits non mostra chi deve a chi: solo i saldi e i pochi pagamenti che li portano a zero.",
+  suggestedHelp: "I pochi pagamenti che portano tutti i saldi a zero.",
   gives: (a: string, b: string) => `${a} dà a ${b}`,
   record: "Registra",
   markPaid: "Segna come pagato",
