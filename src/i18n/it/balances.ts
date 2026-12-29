@@ -32,4 +32,6 @@ export const balances = {
   setRestored: "Pagamento ripristinato",
   evenStamp: "PARI",
   you: "tu",
+  nextPayer: (n: string) => `La prossima spesa può pagarla ${n}`,
+  nextPayerYou: "La prossima spesa puoi pagarla tu",
 };
