@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
-import { AmountField, Button, ErrorLine, Segmented, Sheet, TextField, useSingleFlight } from "../../components";
+import { AmountField, Button, ErrorLine, Segmented, Sheet, TextAreaField, TextField, useSingleFlight } from "../../components";
 import { useDevice } from "../../device";
 import { draftFromSnapshot, evaluateDraft, isLiveIssue, issueMessage, newDraft } from "../../expense-draft";
 import type { ExpenseDraft } from "../../expense-draft";
 import { todayIso } from "../../format";
+import { NOTE_MAX_LENGTH } from "../../../domain";
 import type { ExpenseRecord } from "../../../domain";
 import { useTrip } from "../../trip";
 import { CategoryChips } from "./CategoryChips";
@@ -99,6 +100,7 @@ export const ExpenseSheet = ({ editing, onClose, onSaved }: ExpenseSheetProps) =
         <CategoryChips value={draft.categoryId} onChange={(categoryId) => change({ categoryId })} />
         <PayersField draft={draft} paid={paid} total={Math.abs(evaluation.snapshot.amount)} onChange={change} />
         <SplitField draft={draft} evaluation={evaluation} onChange={change} />
+        <TextAreaField id="expense-note" label={t.expenses.note} placeholder={t.expenses.notePh} value={draft.note} maxLength={NOTE_MAX_LENGTH} onChange={(event) => change({ note: event.target.value })} />
       </form>
     </Sheet>
   );

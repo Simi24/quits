@@ -10,6 +10,8 @@ export const payerSchema = z.strictObject({
 
 export const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
+export const NOTE_MAX_LENGTH = 500;
+
 /** Everything an expense says, as carried whole by creation and every edit (SPEC.md §3.13). */
 export const expenseSnapshotSchema = z.strictObject({
   description: z.string(),
@@ -19,6 +21,8 @@ export const expenseSnapshotSchema = z.strictObject({
   categoryId: idSchema,
   payers: z.array(payerSchema),
   split: splitSchema,
+  /** Free text; written only when there is one (SPEC.md §3.19). */
+  note: z.string().min(1).max(NOTE_MAX_LENGTH).optional(),
 });
 
 export type Payer = z.infer<typeof payerSchema>;

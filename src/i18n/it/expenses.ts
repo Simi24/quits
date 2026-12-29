@@ -24,6 +24,8 @@ export const expenses = {
   amount: "Importo",
   date: "Data",
   category: "Categoria",
+  note: "Nota (facoltativa)",
+  notePh: "C'era anche il parcheggio",
   paidByL: "Chi ha pagato",
   receivedByL: "Chi ha ricevuto i soldi",
   manyPaid: "Hanno pagato in più persone",

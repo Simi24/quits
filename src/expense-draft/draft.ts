@@ -12,6 +12,7 @@ export interface ExpenseDraft {
   amount: string;
   date: string;
   categoryId: string;
+  note: string;
   multiPayer: boolean;
   payer: Id;
   payerAmounts: Record<Id, string>;
@@ -51,6 +52,7 @@ export function newDraft(ctx: DraftContext, meId: Id, defaultSplit: DefaultSplit
     amount: "",
     date: today,
     categoryId: OTHER_CATEGORY_ID,
+    note: "",
     multiPayer: false,
     payer: meId,
     payerAmounts: {},
@@ -74,6 +76,7 @@ export function draftFromSnapshot(snapshot: ExpenseSnapshot, ctx: DraftContext):
     amount: text(snapshot.amount),
     date: snapshot.date,
     categoryId: snapshot.categoryId,
+    note: snapshot.note ?? "",
     multiPayer: snapshot.payers.length > 1,
     payer: snapshot.payers[0]?.participantId ?? ctx.participants[0]?.id ?? "",
     payerAmounts: Object.fromEntries(snapshot.payers.map((p) => [p.participantId, text(p.amount)])),
@@ -124,6 +127,7 @@ export function evaluateDraft(draft: ExpenseDraft, ctx: DraftContext): Evaluatio
     categoryId: draft.categoryId,
     payers,
     split: splitOf(draft, ctx),
+    ...(draft.note.trim() ? { note: draft.note.trim() } : {}),
   };
   const dated = expenseSnapshotSchema.shape.date.safeParse(snapshot.date).success;
   const issues: DraftIssue[] = [...validateExpense(snapshot), ...(dated ? [] : [{ code: "date_missing" as const }])];
