@@ -7,6 +7,7 @@ import { useDevice } from "../../device";
 import { useTrip } from "../../trip";
 import { BalanceRow } from "./BalanceRow";
 import { BalancesHero } from "./BalancesHero";
+import { DebtGraph, useGraphData } from "./graph";
 import { NextPayer } from "./NextPayer";
 import { RecapSheet } from "./RecapSheet";
 import { SuggestedList } from "./SuggestedList";
@@ -30,6 +31,7 @@ export const SaldiScreen = ({ onRecord, onRecordAll, onPay, onAddPaymentDetails,
   const { trip, meId, readOnly } = useTrip();
   const [view, setView] = useState<View>("saldi");
   const recap = useShareRecap(notify);
+  const graph = useGraphData();
   const owed = useMemo(() => balances(trip), [trip]);
   const suggestions = useMemo(() => suggestSettlements(trip), [trip]);
   // Nothing ever recorded: a trip whose expenses were all deleted is a real, even trip and keeps its hero.
@@ -72,6 +74,7 @@ export const SaldiScreen = ({ onRecord, onRecordAll, onPay, onAddPaymentDetails,
               <BalanceRow key={p.id} participant={p} balance={owed[p.id] ?? 0} />
             ))}
           </ul>
+          {graph ? <DebtGraph data={graph} /> : null}
           <SuggestedList suggestions={suggestions} onRecord={onRecord} onRecordAll={() => onRecordAll(suggestions)} onRecordOther={() => onRecord(null)} onShare={() => void recap.share()} onPay={onPay} onAddPaymentDetails={onAddPaymentDetails} />
         </>
       )}

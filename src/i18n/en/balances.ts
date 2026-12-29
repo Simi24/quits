@@ -8,7 +8,7 @@ export const balances: Dictionary["balances"] = {
   owes: (c) => `owes ${c}`,
   isEven: "is even",
   suggested: "Suggested settlements",
-  suggestedHelp: "Quits never shows who owes whom: only balances and the few payments that bring them to zero.",
+  suggestedHelp: "The few payments that bring every balance to zero.",
   gives: (a, b) => `${a} pays ${b}`,
   record: "Record",
   markPaid: "Mark as paid",
