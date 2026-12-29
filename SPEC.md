@@ -211,7 +211,7 @@ The trip's operations in order, **never erasable**; deleted expenses and settlem
 - Sent only when: an expense **that involves you** (payer or in the split) is added, with close ones grouped; someone records a **settlement towards you**; the **trip is closed**. Never for your own actions.
 - The Worker sends when it sequences the operation, so a change made offline notifies once it syncs.
 - Subscriptions are stored with the trip (EU Durable Object), one per device and trip, and are **deleted when the link is regenerated or the trip is deleted**, and when the push service reports them gone. They are never in the operation log and never logged.
-- The privacy page changes, and **its new text needs the author's approval** before release.
+- The privacy page changes, and its new text was approved by the author on 2026-12-29.
 - Built: `GET /api/notifications/key`, `POST /api/notifications/subscribe` and `/unsubscribe` (`Bearer`). Close expenses are those of **one push batch**. Encryption (RFC 8291) and VAPID signing (RFC 8292) are in `worker/push/` with WebCrypto, **no new dependency**. The Worker posts only to the browsers' push services. Without the `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` secrets ([§11.5](#115-secrets)) notifications are off and the app does not show them.
 
 ### 3.22 Expenses in another currency
