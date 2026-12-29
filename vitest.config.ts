@@ -33,6 +33,8 @@ export default defineConfig({
         test: {
           name: "worker",
           include: ["worker/**/*.test.ts"],
+          // Real Durable Objects are slow to start on a loaded CI runner: 5 s is not enough.
+          testTimeout: 15_000,
         },
       },
     ],

@@ -155,6 +155,8 @@ const SCREENS: { name: string; open: (page: Page) => Promise<void> }[] = [
       const link = await createTrip(page);
       await forgetWho(page);
       await page.goto(link);
+      // The app sets the theme as it mounts: wait for it, or it undoes the one the test sets.
+      await expect(page.getByRole("heading", { name: "Chi sei?" })).toBeVisible();
     },
   },
 ];
