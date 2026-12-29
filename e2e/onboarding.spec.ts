@@ -63,6 +63,8 @@ test.describe("landing", () => {
     await page.goto("/");
     await expect(page.getByRole("group", { name: "Tema" })).toHaveCount(0);
     await expect(page.getByLabel("Informazioni su Quits").getByRole("group")).toHaveCount(0);
+    // Boxes are compared across a language switch: measure with the real fonts, not the fallback.
+    await page.evaluate(() => document.fonts.ready);
     const title = page.getByRole("heading", { level: 1, name: "quits" });
     const titleBox = await title.boundingBox();
     const button = page.getByRole("button", { name: "Lingua: italiano. Passa all'inglese" });

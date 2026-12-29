@@ -82,6 +82,16 @@ export const AppScreens = ({ initialTrips, start }: AppScreensProps) => {
     return () => window.removeEventListener("hashchange", onHash);
   }, [openToken]);
 
+  // A notification tapped while the app is open: the service worker says which trip.
+  useEffect(() => {
+    const onMessage = (event: MessageEvent<{ type?: string; tripId?: string } | null>) => {
+      const { type, tripId } = event.data ?? {};
+      if (type === "OPEN_TRIP" && tripId) void store.hasTrip(tripId).then((has) => has && setScreen({ name: "trip", tripId }));
+    };
+    navigator.serviceWorker?.addEventListener("message", onMessage);
+    return () => navigator.serviceWorker?.removeEventListener("message", onMessage);
+  }, []);
+
   /** "Ripristina" from the landing list: the trip is on this device, so its queue goes out afterwards. */
   const restoreFromLanding = useCallback(
     async (tripId: string): Promise<boolean> => {

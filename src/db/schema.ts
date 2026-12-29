@@ -20,6 +20,8 @@ export interface TripMeta {
   deletion: Deletion | null;
   /** Conflicts this person has seen and dismissed, by the operation that won. */
   seenConflicts: string[];
+  /** This device asked to be told about the trip. Absent means no. */
+  notify?: boolean;
 }
 
 export interface OutboxEntry {

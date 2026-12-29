@@ -23,5 +23,6 @@ export async function regenerateLink(request: Request, env: Env): Promise<Respon
   const rotated = await directoryStub(env).rotate(resolved.tokenHash, await sha256Hex(token));
   // Someone regenerated at the same moment: this token is already the old link.
   if (!rotated) return fail(410, "link_changed", { tripId: resolved.tripId });
+  await resolved.trip.forgetSubscriptions();
   return json({ tripId: resolved.tripId, token, seq: recorded.value });
 }

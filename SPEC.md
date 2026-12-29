@@ -211,7 +211,8 @@ The trip's operations in order, **never erasable**; deleted expenses and settlem
 - Sent only when: an expense **that involves you** (payer or in the split) is added, with close ones grouped; someone records a **settlement towards you**; the **trip is closed**. Never for your own actions.
 - The Worker sends when it sequences the operation, so a change made offline notifies once it syncs.
 - Subscriptions are stored with the trip (EU Durable Object), one per device and trip, and are **deleted when the link is regenerated or the trip is deleted**, and when the push service reports them gone. They are never in the operation log and never logged.
-- The privacy page changes, and **its new text needs the author's approval** before release.
+- The privacy page changes, and its new text was approved by the author on 2026-12-29.
+- Built: `GET /api/notifications/key`, `POST /api/notifications/subscribe` and `/unsubscribe` (`Bearer`). Close expenses are those of **one push batch**. Encryption (RFC 8291) and VAPID signing (RFC 8292) are in `worker/push/` with WebCrypto, **no new dependency**. The Worker posts only to the browsers' push services. Without the `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` secrets ([§11.5](#115-secrets)) notifications are off and the app does not show them.
 
 ### 3.22 Expenses in another currency
 (decided by the author, 2026-12-29; until then out of scope) The trip keeps **one currency**; an expense may be entered in another one.
@@ -579,6 +580,8 @@ All trip Durable Objects, and the Directory (decided under delegation, 2026-10-0
 - Worker secret `CREATOR_CODES`: the **creator codes** JSON (SHA-256 hashes + labels), written only by the author's terminal script `scripts/creator-codes.ts` through `wrangler secret put` ([#7](https://github.com/Simi24/quits/issues/7)); the script's source of truth is `~/.config/quits/creator-codes.json`, outside the repository ([§4](#4-access-without-accounts), decided under delegation, 2026-10-05).
 - GitHub secrets: the scoped Cloudflare API token and the account ID.
 
+**Web Push keys** (2026-12-29): `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`, made and uploaded once with `node scripts/vapid-keys.ts` (the private key is never printed or saved). Optional: without them notifications are off.
+
 ### 11.6 Contact and Email Routing
 `quits@simonepetta.com` is an alias on **Cloudflare Email Routing** forwarding to the author's personal inbox ([#12](https://github.com/Simi24/quits/issues/12)). Email Routing adds MX/TXT records at the apex of the `simonepetta.com` zone, which is managed in Terraform in the **simonepetta.com repository** (`infra/main`): the routing rule and the records go there, in a PR on that repo following its `SPEC.md`, with **`terraform apply` run by hand by the author**. Verifying the destination inbox is a one-time manual step.
 
@@ -784,7 +787,6 @@ The author delegated these, asking to favour the user experience:
 - Exchange rates are asked **through the Worker**, so no third party sees the user's IP address.
 
 ### Group B: implementation details, fixed in the slice
-- **Features of 2026-12-29**: the grouping window of notifications and how Web Push is signed and sent (any library is justified in [§9.2](#92-dependencies) first).
 Where a decision under delegation already fixed part of an item, that part is no longer open: in G-B1 the `403`/`410 link_changed`/`410 trip_deleted` answers and the paths `POST /api/trips` and `POST /api/creator/check` (the other endpoint paths of §6.2 are fixed with G-B1); in G-B2 the `Creator <code>` scheme (the trip-token scheme stays open); in G-B3 the secret name `CREATOR_CODES`; in G-B9 the script location `scripts/creator-codes.ts`.
 - Fixed in S4 (server side): `scripts/creator-codes.ts` has `add <label>`, `revoke <label>`, `list` and `sync` (re-uploads the secret when an upload failed; added because the file is saved before the upload). The code is shown once, before the upload. The secret and the JSON file are a list of `{ label, hash }` (hash: lowercase hex SHA-256 of the code trimmed and upper-cased). `QUITS_CONFIG_DIR` overrides `~/.config/quits` (tests use it).
 - **G-B1** Exact field names of operations and API bodies (S1, from the zod schemas); HTTP status codes and error bodies (S3); pull page size.

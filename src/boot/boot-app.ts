@@ -26,6 +26,7 @@ export async function bootApp(): Promise<Booted> {
   const plan = planBoot({
     fragmentToken: tokenInAddressBar(),
     fromApp: startedFromApp(),
+    askedTripId: new URLSearchParams(window.location.search).get("trip"),
     storedTripIds: stored.map((s) => s.tripId),
     lastTripId: device.lastTripId,
     bridge: readBridgeCookie(),

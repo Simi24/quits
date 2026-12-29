@@ -2,6 +2,7 @@ import { DevicePreferences } from "../../components";
 import { useDevice } from "../../device";
 import { useTrip } from "../../trip";
 import { InstallCard } from "../install";
+import { NotificationsSection } from "./NotificationsSection";
 import { CategoriesSection } from "./CategoriesSection";
 import { CurrencySection } from "./CurrencySection";
 import { DefaultSplitSection } from "./DefaultSplitSection";
@@ -32,6 +33,7 @@ export const ViaggioScreen = ({ notify, onOpenHistory, onOpenExpense, onOpenSett
     <div className="px-4 pt-0.5 pb-8">
       <IdentitySection notify={notify} />
       <InstallCard />
+      <NotificationsSection notify={notify} />
       {/* Keyed by what they show, so a change that arrives from elsewhere (a rename, a merge) resets the form. */}
       <TripDetailsSection key={`${trip.name}|${trip.from}|${trip.to}`} onSaved={() => notify(t.manage.tripSaved)} />
       <TripLinkSection notify={notify} />

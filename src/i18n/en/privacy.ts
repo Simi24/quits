@@ -5,6 +5,7 @@ export const privacy: Dictionary["privacy"] = {
   intro: "Quits has no accounts. Here is what is stored, where, for how long and how to delete it.",
   storedH: "What is stored",
   stored: [
+    "If you tap Notify me in a trip: the address your browser assigns to notifications, who you are in that trip and your language, kept with the trip. The text of a notification (description and amount) travels encrypted through the browser's notification service (Google, Apple, Mozilla or Microsoft). It is deleted when you tap Stop notifying me, when the link is regenerated or the trip deleted.",
     "What you enter in a trip: the trip name, the participants' names, expenses with amounts, descriptions, categories and dates, and payments.",
     "If you want, how to get paid: an IBAN, a PayPal.me name, a Revolut name and a phone number for Satispay. They are optional, entered by the trip's participants, kept with the trip (Cloudflare, EU) and visible to anyone with the link. Removing them hides them in the app, but like every change they stay in the trip's history and in the JSON export until the trip is deleted. Quits does not move money: it opens PayPal or Revolut, or copies the detail.",
     "An anonymous device id, written into every change. It holds no personal data and only tells the devices of one trip apart.",
