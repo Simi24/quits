@@ -7,7 +7,7 @@ export const manage = {
   currencyChange: "Valuta del viaggio",
   currencyChanged: "Valuta cambiata",
   remove: "Togli",
-  removeRule: "Si può togliere solo chi non compare in nessuna spesa o pagamento. Rinominare si può sempre.",
+  removeRule: "Se togli qualcuno che è in una spesa, prima vedi cosa cambia. Rinominare si può sempre.",
   removed: (n: string) => `${n} tolto dai partecipanti`,
   mergeAction: "Unisci",
   mergeTitle: (x: string) => `Unisci ${x}`,

@@ -36,3 +36,5 @@ export { PAYMENT_FIELDS, checkPaymentDetails, formatIban, hasPaymentDetails, pay
 export type { PaymentDetails, PaymentDetailsCheck, PaymentField } from "./payment-details.ts";
 export { paymentActions, paymentRecapLines } from "./payment-links.ts";
 export type { PaymentAction } from "./payment-links.ts";
+export { isRemovalBlocked, planRemoval } from "./removal.ts";
+export type { RemovalEdit, RemovalPlan } from "./removal.ts";

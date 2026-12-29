@@ -124,7 +124,14 @@ export const TripShell = ({ onLeave }: TripShellProps) => {
             <GraficiScreen />
           </Suspense>
         ) : null}
-        {tab === "viaggio" ? <ViaggioScreen notify={(text) => show({ text })} onOpenHistory={() => setHistoryOpen(true)} /> : null}
+        {tab === "viaggio" ? (
+          <ViaggioScreen
+            notify={(text) => show({ text })}
+            onOpenHistory={() => setHistoryOpen(true)}
+            onOpenExpense={(id) => setSheet({ kind: "expense", editingId: id })}
+            onOpenSettlement={(id) => setSheet({ kind: "settlement", id })}
+          />
+        ) : null}
       </main>
       {tab === "spese" && !readOnly ? (
         <Fab
