@@ -33,7 +33,7 @@ export const SuggestedList = ({ suggestions, onRecord, onRecordAll, onRecordOthe
               return (
                 <li key={`${s.fromParticipantId}-${s.toParticipantId}`}>
                   <Ticket>
-                    <div className="grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 px-5 py-3.5" data-testid="suggestion">
+                    <div className="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-x-3 gap-y-2.5 px-5 py-3.5" data-testid="suggestion">
                       <span aria-hidden="true" className="grid size-11 place-items-center rounded-full border-2 border-dashed border-ink-2">
                         <HandCoins size={22} weight="fill" />
                       </span>
@@ -41,25 +41,18 @@ export const SuggestedList = ({ suggestions, onRecord, onRecordAll, onRecordOthe
                         <span className="block leading-tight font-bold">{t.balances.gives(nameOf(s.fromParticipantId), nameOf(s.toParticipantId))}</span>
                         <b className="display num text-[calc(22px*var(--d-scale))]">{money(s.amount)}</b>
                       </span>
-                      {readOnly ? (
-                        <span />
-                      ) : canPay ? (
-                        <span />
-                      ) : (
-                        <Button size="sm" variant="ghost" className="[--ring:var(--ink-2)]" onClick={() => onRecord(s)}>
-                          {t.balances.record}
-                        </Button>
-                      )}
-                      {canPay ? (
+                      {readOnly ? null : (
                         <div className="col-span-2 col-start-2 flex flex-wrap gap-2">
-                          <Button size="sm" aria-label={t.payment.payFor(nameOf(s.toParticipantId))} onClick={() => onPay(s)}>
-                            {t.payment.pay}
-                          </Button>
+                          {canPay ? (
+                            <Button size="sm" aria-label={t.payment.payFor(nameOf(s.toParticipantId))} onClick={() => onPay(s)}>
+                              {t.payment.pay}
+                            </Button>
+                          ) : null}
                           <Button size="sm" variant="ghost" className="[--ring:var(--ink-2)]" onClick={() => onRecord(s)}>
-                            {t.balances.record}
+                            {t.balances.markPaid}
                           </Button>
                         </div>
-                      ) : null}
+                      )}
                       {hint ? (
                         <div className="col-span-2 col-start-2 grid justify-items-start gap-1 text-[13.5px] text-ink-2" data-testid="payment-hint">
                           <p>{t.payment.hint}</p>

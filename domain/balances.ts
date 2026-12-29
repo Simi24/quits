@@ -1,3 +1,4 @@
+import { evenGroups } from "./even-groups.ts";
 import type { ParticipantId } from "./ids.ts";
 import { effectiveExpense, resolveParticipant } from "./merge.ts";
 import { splitExpense } from "./shares.ts";
@@ -51,22 +52,25 @@ export function balances(trip: Trip): Balances {
 }
 
 /**
- * Greedy and deterministic: whoever owes most pays whoever is owed most, ties by order of entry.
- * At most N-1 payments (SPEC.md §3.10).
+ * The fewest payments that even everyone out (SPEC.md §3.10): the trip is split into the most groups that settle
+ * among themselves, and inside each one whoever owes most pays whoever is owed most. Ties by order of entry.
  */
 export function suggestSettlements(trip: Trip): SuggestedSettlement[] {
   const remaining = balances(trip);
   const order = trip.participants.map((p) => p.id);
   const position = (id: ParticipantId) => order.indexOf(id);
+  const groupOf = new Map<ParticipantId, number>();
+  evenGroups(order.map((id) => remaining[id] ?? 0)).forEach((group, n) => group.forEach((i) => groupOf.set(order[i]!, n)));
   const suggestions: SuggestedSettlement[] = [];
   for (;;) {
     const owed = order.filter((id) => (remaining[id] ?? 0) > 0);
-    const owing = order.filter((id) => (remaining[id] ?? 0) < 0);
     owed.sort((a, b) => remaining[b]! - remaining[a]! || position(a) - position(b));
-    owing.sort((a, b) => remaining[a]! - remaining[b]! || position(a) - position(b));
     const to = owed[0];
+    if (to === undefined) return suggestions;
+    const owing = order.filter((id) => (remaining[id] ?? 0) < 0 && groupOf.get(id) === groupOf.get(to));
+    owing.sort((a, b) => remaining[a]! - remaining[b]! || position(a) - position(b));
     const from = owing[0];
-    if (to === undefined || from === undefined) return suggestions;
+    if (from === undefined) return suggestions;
     const amount = Math.min(remaining[to]!, -remaining[from]!);
     suggestions.push({ fromParticipantId: from, toParticipantId: to, amount });
     remaining[to] = remaining[to]! - amount;

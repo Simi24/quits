@@ -9,7 +9,7 @@ test("a double tap on Registra tutti records the suggested payments once", async
   await addExpense(page, { description: "Cena", amount: "60,00", payer: "Sara" });
 
   await tab(page, "Saldi").click();
-  await page.getByRole("button", { name: "Registra tutti i pagamenti suggeriti" }).dblclick();
+  await page.getByRole("button", { name: "Segna tutti come pagati" }).dblclick();
 
   await page.getByRole("dialog", { name: "Tutti pari!" }).getByRole("button", { name: "Bello" }).click();
   await expect(page.getByTestId("balance-hero")).toHaveText("Sei pari");

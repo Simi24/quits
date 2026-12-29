@@ -72,7 +72,7 @@ What a participant has paid minus what they owe, across the whole trip. Positive
 _Avoid_: Debt, credit
 
 **Suggested settlements**:
-The smallest practical set of settlements that brings every balance to zero. Quits never shows who owes whom pair by pair, only balances and suggested settlements.
+The fewest settlements that bring every balance to zero. Quits never shows who owes whom pair by pair, only balances and suggested settlements.
 _Avoid_: Simplified debts
 
 **Leftover cent**:
