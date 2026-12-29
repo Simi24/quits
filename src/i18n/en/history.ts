@@ -68,6 +68,7 @@ export const history: Dictionary["history"] = {
   f_category: "category",
   f_payers: "payers",
   f_split: "split",
+  f_note: "note",
   evenTitle: "Everyone's even!",
   evenHelp: "Nobody owes anybody anything.",
   nice: "Nice",

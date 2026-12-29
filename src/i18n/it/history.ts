@@ -72,6 +72,7 @@ export const history = {
   f_category: "categoria",
   f_payers: "paganti",
   f_split: "divisione",
+  f_note: "nota",
   // Tutti pari (SPEC.md §7.6 item 10).
   evenTitle: "Tutti pari!",
   evenHelp: "Nessuno deve più niente a nessuno.",

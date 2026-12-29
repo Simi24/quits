@@ -25,6 +25,8 @@ export const expenses: Dictionary["expenses"] = {
   whatPh: "Dinner at Cala Gonone",
   amount: "Amount",
   date: "Date",
+  note: "Note (optional)",
+  notePh: "Parking was included too",
   category: "Category",
   paidByL: "Who paid",
   receivedByL: "Who received the money",

@@ -29,3 +29,4 @@ export { EmptyState } from "./EmptyState";
 export { FirstTip } from "./FirstTip";
 export { ThemeButton } from "./ThemeButton";
 export { LangButton } from "./LangButton";
+export { TextAreaField } from "./TextAreaField";

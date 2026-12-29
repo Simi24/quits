@@ -1,6 +1,6 @@
 import type { ExpenseSnapshot, ExpenseVersion } from "../../domain";
 
-export type ChangedField = "description" | "amount" | "date" | "category" | "payers" | "split";
+export type ChangedField = "description" | "amount" | "date" | "category" | "payers" | "split" | "note";
 
 const read: Record<ChangedField, (s: ExpenseSnapshot) => unknown> = {
   description: (s) => s.description,
@@ -9,6 +9,7 @@ const read: Record<ChangedField, (s: ExpenseSnapshot) => unknown> = {
   category: (s) => s.categoryId,
   payers: (s) => s.payers,
   split: (s) => s.split,
+  note: (s) => s.note ?? "",
 };
 
 /** Equal as data, whatever order the keys were written in. */

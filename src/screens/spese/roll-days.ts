@@ -25,6 +25,7 @@ export function rollDays(trip: Trip, { query, categoryNameOf, onlyIds }: RollOpt
     (!onlyIds || onlyIds.has(e.id)) &&
     (needle === "" ||
     e.snapshot.description.toLowerCase().includes(needle) ||
+    (e.snapshot.note ?? "").toLowerCase().includes(needle) ||
     categoryNameOf(e.snapshot.categoryId).toLowerCase().includes(needle));
   const enteredAt = (e: ExpenseRecord) => e.versions[0]?.at ?? "";
 

@@ -69,6 +69,11 @@ export const ExpenseDetail = ({ expense, onClose, onEdit, onDeleted, onVersionRe
                 {money(snapshot.amount)}
               </span>
             </div>
+            {snapshot.note ? (
+              <p className="text-[15px] whitespace-pre-wrap [overflow-wrap:anywhere]" data-testid="detail-note">
+                {snapshot.note}
+              </p>
+            ) : null}
             <hr className="tear" />
             <b className="text-sm">{refund ? t.expenses.receivers : t.expenses.payers}</b>
             {snapshot.payers.map((p) => (
